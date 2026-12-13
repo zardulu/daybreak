@@ -895,10 +895,10 @@ body {
     top: 122px;
   }
 
-  /* Intro view: the gap below the bubble matches the gap above it */
-  .initial-chat-view,
+  /* Intro view: same height as the chat, so the input doesn't move when the first
+     message is sent. Centring puts the bubble where the chat's bubble will be. */
   .initial-chat-view .chat-pair-container {
-    min-height: 168px;
+    justify-content: center;
   }
 }
 
