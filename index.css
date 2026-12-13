@@ -275,7 +275,7 @@ body {
   border-radius: 2px;
 }
 
-/* AI Speech bubble - white oval with shadow and line tail */
+/* AI Speech bubble - white oval with shadow */
 .speech-bubble-wrapper {
   position: relative;
   display: flex;
@@ -455,7 +455,7 @@ body {
 
 /* Unstyled column holding the title, date, timer and chat; it sits directly on the sky. */
 .focus-card {
-  max-width: 600px;
+  max-width: 616px;
   padding: 28px 24px 24px;
 }
 
@@ -763,12 +763,14 @@ body {
 .task-list-container {
   padding-left: 152px;
   padding-right: 88px;
-  margin-top: -24px;
+  margin-top: 0;
   margin-bottom: 16px;
 }
 
-/* The task list fades in just after the status line above it */
+/* A section under another one: sits 16px below it (8px flex gap + 16px bottom
+   margin - 8px) and fades in just after it. */
 .task-list-container + .task-list-container {
+  margin-top: -8px;
   animation-delay: 0.3s;
   animation-fill-mode: both;
 }
@@ -791,11 +793,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-/* Undo the pull-up that every task-list-container gets, which would overlap the chips */
-.quick-replies + .task-list-container {
-  margin-top: -8px;
 }
 
 .quick-reply {
@@ -846,9 +843,9 @@ body {
   transform: translateY(-50%);
 }
 
-/* Desktop alignment: the AI row, user text and input row share an 80px right
-   inset, so the bubble, the user text and the send button's outer edge line up
-   and the AI row leaves room for the nav arrows. The orb column is 96px. */
+/* Desktop alignment: 96px gutters on both sides centre the bubble, the user
+   text and the input under the title. The left gutter holds the orb, the
+   right one the send button and the nav arrows. */
 @media (min-width: 641px) {
   .orb-container {
     width: 96px;
@@ -866,22 +863,42 @@ body {
   }
 
   .ai-message-row {
-    padding-right: 80px;
+    padding-right: 96px;
   }
 
   .user-message-row,
   .input-form-container {
     padding-left: 96px;
-    padding-right: 80px;
+    padding-right: 96px;
+  }
+
+  /* Placeholder starts where the bubble text does */
+  .input-form-container .input-field {
+    padding-left: 32px;
+  }
+
+  /* The send button (44px + 12px gap) hangs in the right gutter, so the input
+     is exactly as long as the bubble. */
+  .input-form-container .btn-send {
+    margin-right: -56px;
   }
 
   .task-list-container {
     padding-left: 128px;
-    padding-right: 112px;
+    padding-right: 128px;
   }
 
+  /* Centred over the send button. top is the bubble's centre under a one-line
+     user message, fixed so the arrows don't move while stepping through messages. */
   .chat-view-wrapper .nav-arrows {
-    right: 36px;
+    right: 54px;
+    top: 122px;
+  }
+
+  /* Intro view: the gap below the bubble matches the gap above it */
+  .initial-chat-view,
+  .initial-chat-view .chat-pair-container {
+    min-height: 168px;
   }
 }
 
@@ -962,21 +979,16 @@ body {
 
   /* Centre the nav arrows over the send button */
   .chat-view-wrapper .nav-arrows {
-    right: 37px;
-    /* 24px form gutter + 20px (half button) - 7px (half arrows) */
+    right: 13px;
+    /* 20px (half button) - 7px (half arrows) */
     top: 100px;
   }
 
-  /* Reduce gap between orb and bubble on mobile */
+  /* Bubble lines up with the input field on both sides. Left: 70px orb - 2px =
+     68px, the input container's left padding. Right: 40px send button + 8px gap. */
   .ai-message-row {
-    margin-left: -6px;
-  }
-
-  /* Chat bubble ends on the input field's right edge (24px form gutter + 44px
-     input centring offset), the same column as the user text, clear of the
-     nav arrows. */
-  .chat-focus-stage .ai-message-row {
-    padding-right: 68px;
+    margin-left: -2px;
+    padding-right: 48px;
   }
 
   .task-list-container {
@@ -986,11 +998,6 @@ body {
 
   .task-list-panel {
     max-width: calc(100vw - 192px);
-  }
-
-  /* The shorter orb row here leaves no room under the bubble for the full pull-up */
-  .quick-replies {
-    margin-top: -12px;
   }
 
   /* Reduce chat wrapper height - but not for InitialTaskInput which uses auto height */
@@ -1014,24 +1021,17 @@ body {
     right: 12px;
   }
 
-  /* InitialTaskInput - reserve space on the right of the AI row equal to the
-     send button (40px) + form gap (8px) on mobile so the intro bubble's right
-     edge aligns with the input field's right edge. */
-  .initial-chat-view .ai-message-row {
-    padding-right: 48px;
-  }
-
   /* InitialTaskInput - give the intro bubble more breathing room so the text
      doesn't crowd the rounded pill edges on mobile. */
   .initial-chat-view .speech-bubble-ai {
-    padding: 18px 26px;
+    padding: 18px 24px;
   }
 
   /* User message row - align with right edge of input field (before button) */
   .user-message-row {
     padding-left: 20px;
-    padding-right: 68px;
-    /* 20px padding + 40px button + 8px gap */
+    padding-right: 48px;
+    /* 40px button + 8px gap */
   }
 
   .user-message-text {
@@ -1039,32 +1039,21 @@ body {
     max-height: 3.6em;
   }
 
-  /* Input form - align right edge with send button on mobile */
+  /* Input form - starts on the bubble's left edge; the send button sits flush
+     with the column's right edge */
   .input-form-container {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
+    padding-left: 68px;
+    padding-right: 0;
   }
 
-  .initial-input-form {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
+  /* Tailwind's sm:gap-3 already applies at exactly 640px */
   .input-form-container form {
-    position: relative;
-    justify-content: center;
-    width: calc(100% - 48px);
-    margin-left: auto;
-    margin-right: auto;
+    gap: 8px;
   }
 
   .input-form-container .input-field {
-    flex: 0 1 calc(100% - 88px);
-  }
-
-  .input-form-container .btn-send {
-    position: absolute;
-    right: 0;
+    min-width: 0;
+    /* Let it shrink on narrow screens */
   }
 
   .input-form-container>p {
@@ -1100,11 +1089,6 @@ body {
 
 /* Extra small screens */
 @media (max-width: 380px) {
-  .orb-container {
-    width: 60px;
-    height: 60px;
-  }
-
   .orb-container img {
     width: 70px;
     height: 70px;
