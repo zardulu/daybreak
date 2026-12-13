@@ -12,16 +12,25 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 // Rendered at device resolution so the grain stays fine (library default pixel cap). Measured ~60% GPU on an M1 at 4096x1968; set maxPixelCount (e.g. 1280 * 720, ~18%) to trade grain detail for GPU.
 // Under reduced motion the gradient is still shown but frozen (the loop never starts; a static frame costs no GPU).
 const SHADER = {
-    colors: ['#7300ff', '#eba8ff', '#00bfff', '#2a00ff'], // violet, lilac, sky, indigo
-    colorBack: '#f6e0e0',
-    softness: 0.5,
     intensity: 1,
-    noise: 0.25,
     shape: 'corners' as const,
     speed: 0,
     minPixelRatio: 0.5,
     // Opaque canvas skips per-frame alpha compositing of the full window, measured as the dominant GPU cost.
     webGlContextAttributes: { alpha: false },
+};
+// Per-theme palette; the dark one goes with the dark block in index.css.
+const LIGHT = {
+    colors: ['#7300ff', '#eba8ff', '#00bfff', '#2a00ff'], // violet, lilac, sky, indigo
+    colorBack: '#f6e0e0',
+    softness: 0.5,
+    noise: 0.25,
+};
+const DARK = {
+    colors: ['#17172F', '#272147', '#412B50', '#5D3B4C'], // ink, indigo, violet, dim rose
+    colorBack: '#0F0E1A',
+    softness: 1,
+    noise: 0.1,
 };
 const SPEED = 0.4;
 const MAX_FPS = 30;
@@ -34,8 +43,19 @@ const subscribeReducedMotion = (onChange: () => void) => {
 
 const getReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 
+// data-theme is the single source of truth: index.html's inline script and theme.ts both write it.
+const subscribeDark = (onChange: () => void) => {
+    const observer = new MutationObserver(onChange);
+    observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+};
+
+const getDark = () => document.documentElement.dataset.theme === 'dark';
+
 export default function Background() {
     const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion);
+    // Only changes uniforms: the library repaints the same canvas at the current frame.
+    const dark = useSyncExternalStore(subscribeDark, getDark);
     const mountRef = useRef<PaperShaderElement>(null);
 
     useEffect(() => {
@@ -68,6 +88,7 @@ export default function Background() {
                 className="sr-ground-shader"
                 style={{ width: '100%', height: '100%' }}
                 {...SHADER}
+                {...(dark ? DARK : LIGHT)}
                 ref={mountRef}
             />
             <div className="sr-ground-veil" />

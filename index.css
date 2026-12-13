@@ -6,7 +6,7 @@
   --bg-warm: #F8F5F0;
   /* --bg-warm: #F3F3F3; */
   --text-dark: #1A1A1A;
-  --text-muted: #888888;
+  --text-muted: #5E5E5E;
   --accent-pink: #E8C4C4;
   --accent-pink-light: rgba(232, 196, 196, 0.3);
   --accent-amber: #D98A2B;
@@ -18,40 +18,43 @@
   --sand: rgb(26 24 22);
 }
 
-/* Dark theme, modelled on how Dark Reader renders the light palette. data-theme is set by the
-   inline script in index.html and kept in sync by theme.ts. */
+/* Dark theme: the sky just before daybreak. Ink blue, violet and a dim rose, leaving the orb as the
+   only bright warm thing. data-theme is set by the inline script in index.html and kept in sync by
+   theme.ts; the matching shader colours live in components/Background.tsx. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-white: #181A1B;
-  --bg-cream: #232526;
-  --bg-warm: #1F2122;
-  --text-dark: #E8E6E3;
-  --text-muted: #B0A79B;
-  --accent-pink: #5C2828;
-  --accent-pink-light: rgba(92, 40, 40, 0.45);
-  --border-light: #3A3E40;
-  --btn-dark: #202223;
-  --btn-dark-hover: #2A2D2F;
-  --veil: rgb(24 26 27 / 0.35);
-  --sand: #E8E6E3;
-}
-
-/* --btn-dark matches the header pills on the page; on charcoal surfaces it needs an edge. */
-:root[data-theme="dark"] .modal-panel .btn-dark {
-  box-shadow: inset 0 0 0 1px var(--border-light);
-}
-
-:root[data-theme="dark"] .timer-confirmation-replace {
-  border-color: var(--border-light);
+  --bg-white: #1C1825;
+  --bg-cream: #29232F;
+  --bg-warm: #15121C;
+  --text-dark: #EFE8E6;
+  --text-muted: #B3A8B6;
+  --accent-pink: #6A566B;
+  --accent-pink-light: rgb(201 160 176 / 0.12);
+  --border-light: #352E3F;
+  --btn-dark: #332B3E;
+  --btn-dark-hover: #40364D;
+  --veil: transparent;
+  --sand: #EFE8E6;
 }
 
 :root[data-theme="dark"] .task-checkbox {
   accent-color: var(--text-muted);
 }
 
-/* A hint, not content: about 3.5:1 on the card, matching light's #888 on white. */
+/* A hint, not content: about 3.9:1 on the input. */
 :root[data-theme="dark"] .input-field::placeholder {
-  color: #736E67;
+  color: #7D7384;
+}
+
+/* The light theme's accent-coloured shadow reads as a glow on the dark sky. */
+:root[data-theme="dark"] .speech-bubble-ai {
+  box-shadow: none;
+}
+
+/* Without the shadow, the brighter border is what shows focus. */
+:root[data-theme="dark"] .input-field:focus {
+  border-color: #9C7F92;
+  box-shadow: none;
 }
 
 * {
@@ -325,7 +328,7 @@ body {
 }
 
 .input-field::placeholder {
-  color: var(--text-muted);
+  color: #888888;
 }
 
 .input-form-container {
@@ -450,21 +453,16 @@ body {
   animation: fadeIn 0.25s ease-out;
 }
 
-/* White card holding the title, date, timer and chat. */
+/* Unstyled column holding the title, date, timer and chat; it sits directly on the sky. */
 .focus-card {
   max-width: 600px;
-  background: var(--bg-white);
-  border: 1px solid var(--border-light);
-  border-radius: 24px;
   padding: 28px 24px 24px;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.06);
 }
 
 @media (max-width: 640px) {
   /* .focus-shell is px-0 on mobile; Tailwind's w-full (loaded last) wins on width, so cap max-width for a gutter. */
   .focus-card {
     padding: 16px;
-    border-radius: 20px;
     max-width: calc(100% - 24px);
     margin-inline: auto;
   }
