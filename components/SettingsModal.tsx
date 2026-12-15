@@ -3,7 +3,7 @@ import { AIProvider } from '../types';
 import { loadLocalSettings, saveLocalSettings } from '../services/aiService';
 import { useAuth } from '../contexts/AuthContext';
 import * as dbService from '../services/dbService';
-import { getThemePreference, setThemePreference, type ThemePreference } from '../theme';
+import { LIGHT_MODE_ENABLED, getThemePreference, setThemePreference, type ThemePreference } from '../theme';
 
 const PROVIDERS: { id: AIProvider; name: string }[] = [
     { id: 'gemini', name: 'Gemini' },
@@ -82,27 +82,31 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
                     AI Provider Settings
                 </h2>
 
-                <p id="appearance-label" className="text-sm mb-2" style={{ color: 'var(--text-muted)' }}>
-                    Appearance
-                </p>
-                <div role="group" aria-labelledby="appearance-label" className="flex gap-2 mb-4">
-                    {THEMES.map((option) => (
-                        <button
-                            key={option.id}
-                            type="button"
-                            onClick={() => chooseTheme(option.id)}
-                            aria-pressed={theme === option.id}
-                            className="flex-1 p-2 rounded-xl border text-sm font-medium transition-all"
-                            style={{
-                                color: 'var(--text-dark)',
-                                borderColor: theme === option.id ? 'var(--accent-pink)' : 'var(--border-light)',
-                                backgroundColor: theme === option.id ? 'var(--accent-pink-light)' : 'var(--bg-white)'
-                            }}
-                        >
-                            {option.name}
-                        </button>
-                    ))}
-                </div>
+                {LIGHT_MODE_ENABLED && (
+                    <>
+                        <p id="appearance-label" className="text-sm mb-2" style={{ color: 'var(--text-muted)' }}>
+                            Appearance
+                        </p>
+                        <div role="group" aria-labelledby="appearance-label" className="flex gap-2 mb-4">
+                            {THEMES.map((option) => (
+                                <button
+                                    key={option.id}
+                                    type="button"
+                                    onClick={() => chooseTheme(option.id)}
+                                    aria-pressed={theme === option.id}
+                                    className="flex-1 p-2 rounded-xl border text-sm font-medium transition-all"
+                                    style={{
+                                        color: 'var(--text-dark)',
+                                        borderColor: theme === option.id ? 'var(--accent-pink)' : 'var(--border-light)',
+                                        backgroundColor: theme === option.id ? 'var(--accent-pink-light)' : 'var(--bg-white)'
+                                    }}
+                                >
+                                    {option.name}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
 
                 {/* Provider Selection */}
                 <p className="text-sm mb-2" style={{ color: 'var(--text-muted)' }}>

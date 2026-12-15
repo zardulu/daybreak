@@ -7,10 +7,12 @@
   <title>Daybreak</title>
   <script>
     // Set the theme before first paint; theme.ts owns it afterwards (same key and rules).
+    // Light mode is off for now (LIGHT_MODE_ENABLED in theme.ts): always dark. To restore, uncomment the
+    // storage/OS lines below and drop the hard-coded 'dark'.
     (function () {
-      var t;
-      try { t = localStorage.getItem('daybreak-theme'); } catch (e) { /* follow the OS */ }
-      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var t = 'dark';
+      // try { t = localStorage.getItem('daybreak-theme'); } catch (e) { /* follow the OS */ }
+      // if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
     })();
   </script>

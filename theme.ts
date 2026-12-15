@@ -1,5 +1,9 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 
+// Light mode is switched off until it gets more work. Set to true to bring back the picker and OS following;
+// the inline script in index.html has a matching line to restore.
+export const LIGHT_MODE_ENABLED = false;
+
 // Kept apart from AISettings, which Firestore overwrites on sign-in. The inline script in
 // index.html reads the same key before first paint; keep the two in step.
 const STORAGE_KEY = 'daybreak-theme';
@@ -16,7 +20,7 @@ const readPreference = (): ThemePreference => {
 let preference = readPreference();
 
 const applyTheme = () => {
-    const dark = preference === 'dark' || (preference === 'system' && darkQuery.matches);
+    const dark = !LIGHT_MODE_ENABLED || preference === 'dark' || (preference === 'system' && darkQuery.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 };
 
