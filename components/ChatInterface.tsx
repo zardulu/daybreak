@@ -13,9 +13,46 @@ interface ChatInterfaceProps {
     isLoading: boolean;
     streamingText?: string;
     streamingComplete?: boolean;
+    /** No API key is saved, so messages can't be answered yet. */
+    needsApiKey: boolean;
+    onOpenSettings: () => void;
 }
 
-const ChatInterface: React.FC<ChatInterfaceProps> = ({ task, currentTask, tasks, onToggleTask, messages, onSendMessage, isLoading, streamingText = '', streamingComplete = false }) => {
+const NOTICE_BEFORE_LINK = 'I need an API key before I can reply. ';
+const NOTICE_AFTER_LINK = " and I'll pick up from here. Free-tier keys work!";
+// The link is a single step: a button can't wrap mid-text, so typing it out would make it jump lines.
+const NOTICE_STEPS = NOTICE_BEFORE_LINK.length + 1 + NOTICE_AFTER_LINK.length;
+
+/** Asks for an API key, typed out at the intro's pace. */
+const ApiKeyNotice: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {
+    const [step, setStep] = useState(0);
+    const isTyping = step < NOTICE_STEPS;
+
+    useEffect(() => {
+        if (!isTyping) return;
+        const timer = setInterval(() => setStep(prev => prev + 1), 15);
+        return () => clearInterval(timer);
+    }, [isTyping]);
+
+    return (
+        <StreamingText
+            text={
+                <>
+                    {NOTICE_BEFORE_LINK.slice(0, step)}
+                    {step > NOTICE_BEFORE_LINK.length && (
+                        <button type="button" className="underline" onClick={onOpenSettings}>Add one in Settings</button>
+                    )}
+                    {NOTICE_AFTER_LINK.slice(0, Math.max(0, step - NOTICE_BEFORE_LINK.length - 1))}
+                </>
+            }
+            particlesActive={isTyping}
+            className="text-sm leading-relaxed"
+            style={{ color: 'var(--text-dark)' }}
+        />
+    );
+};
+
+const ChatInterface: React.FC<ChatInterfaceProps> = ({ task, currentTask, tasks, onToggleTask, messages, onSendMessage, isLoading, streamingText = '', streamingComplete = false, needsApiKey, onOpenSettings }) => {
     const [inputMessage, setInputMessage] = useState('');
     const [viewOffset, setViewOffset] = useState(0); // 0 = latest, negative = older
     const [isTaskListOpen, setIsTaskListOpen] = useState(true);
@@ -99,8 +136,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ task, currentTask, tasks,
     const showLiveAiText = isViewingLatest && showStreamingText;
     const waitingForLatestAiResponse = isLoading && isViewingLatest && !showLiveAiText;
     
-    // Get AI message - but while waiting/streaming on latest view, hide the previous AI turn immediately.
-    const aiMessage = showLiveAiText || waitingForLatestAiResponse
+    // Derived rather than stored as a message, so it is never saved or sent to the model.
+    const showApiKeyNotice = needsApiKey && !isLoading && currentTurn?.ai.length === 0;
+
+    // Get AI message - but while waiting/streaming on latest view, or asking for a key, hide the previous AI turn.
+    const aiMessage = showLiveAiText || waitingForLatestAiResponse || showApiKeyNotice
         ? null
         : isViewingLatest
             ? aiMessages[aiMessages.length - 1] || null
@@ -154,12 +194,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ task, currentTask, tasks,
                                 </div>
                             ) : (
                                 <div className="speech-bubble-ai animate-fadeIn custom-scrollbar flex-1 min-w-0">
-                                    <StreamingText
-                                        text={displayedAiText}
-                                        particlesActive={showStreamParticles && showLiveAiText}
-                                        className="text-sm leading-relaxed"
-                                        style={{ color: 'var(--text-dark)' }}
-                                    />
+                                    {showApiKeyNotice ? (
+                                        <ApiKeyNotice key={messages.length} onOpenSettings={onOpenSettings} />
+                                    ) : (
+                                        <StreamingText
+                                            text={displayedAiText}
+                                            particlesActive={showStreamParticles && showLiveAiText}
+                                            className="text-sm leading-relaxed"
+                                            style={{ color: 'var(--text-dark)' }}
+                                        />
+                                    )}
                                 </div>
                             )}
                         </div>

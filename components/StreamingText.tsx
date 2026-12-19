@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface StreamingTextProps {
-    text: string;
+    text: React.ReactNode;
     /** When true, particles emit from the trailing edge of the text (streaming in progress). */
     particlesActive: boolean;
     className?: string;

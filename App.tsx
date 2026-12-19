@@ -448,16 +448,11 @@ const App: React.FC = () => {
         timerActive: Boolean(activeTimer),
     };
 
-    // Every request fails without a key, so send the user to Settings before sending anything.
-    const ensureApiKey = () => {
-        if (hasApiKey()) return true;
-        pushToast('Add an API key in Settings to get started. Free-tier keys work!', 'info');
-        setShowSettings(true);
-        return false;
-    };
-
     // Stream the assistant's reply, then record tasks and start any timer it asked for.
     const sendToAssistant = async (userText: string, history: ChatTurn[]) => {
+        // Without a key the message waits in the chat, where ChatInterface asks for one.
+        if (!hasApiKey()) return;
+
         setIsLoading(true);
         setStreamingText('');
         setStreamingComplete(false);
@@ -503,7 +498,7 @@ const App: React.FC = () => {
     };
 
     const handleTaskSubmit = async (newTask: string) => {
-        if (!newTask.trim() || !ensureApiKey()) return;
+        if (!newTask.trim()) return;
         requestNotificationPermission();
         setTask(newTask);
 
@@ -519,7 +514,7 @@ const App: React.FC = () => {
     };
 
     const handleSendMessage = async (userMessage: string) => {
-        if (!userMessage.trim() || !task || !ensureApiKey()) return;
+        if (!userMessage.trim() || !task) return;
         requestNotificationPermission();
 
         const userMsg: ChatMessage = { id: createChatMessageId(), sender: 'user', text: userMessage };
@@ -529,6 +524,15 @@ const App: React.FC = () => {
         }
 
         await sendToAssistant(userMessage, toChatHistory([...messages, userMsg]));
+    };
+
+    // A message sent before there was a working key is still waiting, so answer it now.
+    const handleSettingsSaved = () => {
+        closeSettings();
+        const lastMessage = messages[messages.length - 1];
+        if (!isLoading && lastMessage?.sender === 'user') {
+            void sendToAssistant(lastMessage.text, toChatHistory(messages));
+        }
     };
 
     return (
@@ -558,6 +562,8 @@ const App: React.FC = () => {
                         isLoading={isLoading}
                         streamingText={streamingText}
                         streamingComplete={streamingComplete}
+                        needsApiKey={!hasApiKey()}
+                        onOpenSettings={() => setShowSettings(true)}
                     />
                 ) : (
                     <InitialTaskInput
@@ -571,7 +577,7 @@ const App: React.FC = () => {
             {/* Toast Notifications */}
             <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
-            {showSettings && <SettingsModal onClose={closeSettings} />}
+            {showSettings && <SettingsModal onClose={closeSettings} onSaved={handleSettingsSaved} />}
         </>
     );
 };

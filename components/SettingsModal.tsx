@@ -20,11 +20,13 @@ const THEMES: { id: ThemePreference; name: string }[] = [
 
 interface SettingsModalProps {
     onClose: () => void;
+    /** Called instead of onClose once the settings are stored. */
+    onSaved: () => void;
 }
 
 // Provider and key edits are a draft until saved: closing any other way leaves them untouched.
 // Appearance is the exception: it applies and persists on click, because Save needs an API key.
-const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
+const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaved }) => {
     const { user } = useAuth();
     const [saved] = useState(loadLocalSettings);
     const [selectedProvider, setSelectedProvider] = useState<AIProvider>(saved.provider);
@@ -52,7 +54,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
             // Reload so Firestore gets the same trimmed keys as this browser.
             void dbService.saveSettings(user.uid, loadLocalSettings());
         }
-        onClose();
+        onSaved();
     };
 
     const currentProviderHasKey = apiKeys[selectedProvider]?.trim() !== '';
